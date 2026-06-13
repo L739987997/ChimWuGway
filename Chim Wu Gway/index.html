@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b19">
+  <meta name="description" content="抽王八 / 潜乌龟：与 AI 对战的经典配对卡牌游戏。">
+  <title>抽王八 / 潜乌龟</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="screen start-screen" id="startScreen" aria-labelledby="gameTitle">
+      <div class="hero-card">
+        <div class="hero-cards" aria-hidden="true">
+          <span class="hero-playing-card card-one">A♠</span>
+          <span class="hero-turtle">🐢</span>
+          <span class="hero-playing-card card-two">K♥</span>
+        </div>
+        <p class="eyebrow">双人经典纸牌游戏</p>
+        <h1 id="gameTitle">抽王八 <span>/</span> 潜乌龟</h1>
+        <p class="hero-copy">配对、抽牌、清空手牌。别让最后那张“王八”留在你手里。</p>
+        <div class="start-actions">
+          <button class="btn btn-primary btn-large" id="startButton">开始游戏</button>
+          <button class="btn btn-secondary" data-open-rules>玩法介绍</button>
+        </div>
+        <div class="quick-rules" aria-label="玩法概要">
+          <div><strong>01</strong><span>相同点数自动配对</span></div>
+          <div><strong>02</strong><span>轮流从对方手中抽牌</span></div>
+          <div><strong>03</strong><span>最后持有王八牌的人输</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen game-screen is-hidden" id="gameScreen" aria-label="游戏桌面">
+      <header class="game-header">
+        <div>
+          <p class="eyebrow">Classic Card Game</p>
+          <h2>抽王八 / 潜乌龟</h2>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" data-open-rules aria-label="查看玩法">?</button>
+          <button class="icon-btn" id="homeButton" aria-label="返回开始界面">⌂</button>
+        </div>
+      </header>
+
+      <div class="table-felt">
+        <aside class="turtle-slot" aria-label="面朝下的乌龟底牌">
+          <p>乌龟底牌</p>
+          <div class="hidden-card-wrap" id="hiddenCardWrap">
+            <div class="hidden-card card-back" id="hiddenCard">
+              <span class="turtle-mark">?</span>
+              <span class="hidden-card-face" id="hiddenCardFace"></span>
+            </div>
+          </div>
+          <small>结算时揭晓</small>
+        </aside>
+
+        <aside class="discard-slot" aria-label="公共弃牌堆">
+          <p>弃牌堆</p>
+          <div class="discard-pile" id="discardPile">
+            <span id="discardCount">0</span>
+          </div>
+          <small>已配对丢弃</small>
+        </aside>
+
+        <section class="player-zone ai-zone" aria-labelledby="aiLabel">
+          <div class="zone-heading">
+            <span class="avatar ai-avatar">AI</span>
+            <div>
+              <h3 id="aiLabel">AI 对手</h3>
+              <p><span id="aiCardCount">0</span> 张牌</p>
+            </div>
+          </div>
+          <div class="hand ai-hand" id="aiHand" aria-label="对手手牌"></div>
+        </section>
+
+        <section class="table-center" aria-live="polite">
+          <div class="turn-badge" id="turnBadge">准备中</div>
+          <div class="draw-preview" id="drawPreview" aria-hidden="true"></div>
+          <p class="status-message" id="statusMessage">正在洗牌...</p>
+          <div class="round-stats">
+            <span>你已配对 <strong id="playerPairs">0</strong> 组</span>
+            <i></i>
+            <span>AI 已配对 <strong id="aiPairs">0</strong> 组</span>
+          </div>
+        </section>
+
+        <section class="player-zone human-zone" aria-labelledby="playerLabel">
+          <div class="zone-heading">
+            <span class="avatar player-avatar">你</span>
+            <div>
+              <h3 id="playerLabel">你的手牌</h3>
+              <p><span id="playerCardCount">0</span> 张牌</p>
+            </div>
+          </div>
+          <div class="hand player-hand" id="playerHand" aria-label="你的手牌"></div>
+        </section>
+
+        <div class="table-actions">
+          <button class="btn btn-secondary btn-small" id="restartButton">重新开始</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay is-hidden" id="rulesOverlay" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="modal rules-modal">
+      <button class="modal-close" data-close-rules aria-label="关闭">×</button>
+      <p class="eyebrow">How To Play</p>
+      <h2 id="rulesTitle">玩法介绍</h2>
+      <div class="rules-summary">
+        <strong>目标</strong>
+        <p>不断配对并清空手牌，避免成为最后拿着无法配对单牌的人。</p>
+      </div>
+      <ol class="rules-list">
+        <li><span>1</span><div><strong>藏起乌龟</strong><p>从标准 52 张牌中随机抽走一张，面朝下放在桌面左侧。它的点数决定本轮最终无法完全配对的“乌龟牌”。</p></div></li>
+        <li><span>2</span><div><strong>发牌与自动配对</strong><p>其余 51 张牌交替发给双方。相同点数的两张牌立即配对丢弃，只看 A、2～10、J、Q、K，不看花色。为保证对局长度，本版本会重新洗牌，直到双方配对后都至少有 7 张手牌。</p></div></li>
+        <li><span>3</span><div><strong>轮流盲抽</strong><p>轮到你时，从 AI 面朝下的手牌中选一张。抽到同点数就马上配对进入弃牌堆，否则留在手中。AI 随后从你手中随机抽一张。</p></div></li>
+        <li><span>4</span><div><strong>决定胜负</strong><p>先清空手牌的一方获胜。输家最后留下的单牌就是“乌龟牌”，结算时会同时翻开左侧底牌进行验证。</p></div></li>
+      </ol>
+      <div class="rule-details">
+        <h3>关键细节</h3>
+        <p>三张相同点数只能丢掉一对，四张可以丢掉两对。对子不能故意留在手中。你可以观察弃牌数量和回合变化，但游戏中的抽牌仍然以运气为主。</p>
+      </div>
+      <div class="keyboard-tip">快捷键：<kbd>空格</kbd> 随机抽牌 · <kbd>R</kbd> 重新开始</div>
+      <button class="btn btn-primary" data-close-rules>明白了</button>
+    </div>
+  </div>
+
+  <div class="overlay is-hidden" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal result-modal">
+      <span class="result-icon" id="resultIcon" aria-hidden="true"></span>
+      <p class="eyebrow">Game Over</p>
+      <h2 id="resultTitle"></h2>
+      <p id="resultText"></p>
+      <div class="turtle-reveal" id="turtleReveal"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="playAgainButton">再来一局</button>
+        <button class="btn btn-secondary" id="resultHomeButton">返回主页</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
